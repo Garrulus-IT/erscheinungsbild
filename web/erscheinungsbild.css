@@ -3,8 +3,86 @@
 /* Erscheinungsbild: Einstellungsseite, Vorschau, Feinschliff und die
    Logo-Platte. Aus dem Modul github.com/garrulus-it/erscheinungsbild (web/),
    unverändert kopiert; ein Test im Programm prüft den Gleichstand.
-   Erwartet die Tokens der Familie (tokens.css) und die gemeinsamen Klassen
-   der Oberfläche (panel, feld, reihe, knopf, daten, tabelle-rahmen …). */
+   Erwartet die Tokens der Familie (tokens.css) und die Grundklassen der
+   Oberfläche (panel, feld, reihe, knopf, daten, tabelle-rahmen, meldung,
+   leise, zst). Kleine Hilfsklassen bringt die Datei selbst mit, auf die
+   Seite begrenzt (.marke-seite), damit sie in jedem Programm gleich wirken. */
+
+/* ---- Hilfsklassen der Seite ------------------------------------------------ */
+.marke-seite .liste-schlicht {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--a2);
+}
+.marke-seite .zst-liste {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--a1) var(--a3);
+}
+.marke-seite .raster-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--a2) var(--a4);
+}
+.marke-seite .raster-2 > .feld {
+  align-content: start;
+}
+.marke-seite .haken-feld {
+  display: flex;
+  align-items: center;
+  gap: var(--a2);
+  min-height: 2.25rem;
+}
+.marke-seite .klein-text {
+  font-size: var(--s-1);
+  margin-top: var(--a2);
+}
+.marke-seite .hinweis-text {
+  margin-right: auto;
+  font-size: var(--s-1);
+  color: var(--leise);
+}
+.marke-seite .mono {
+  font-family: var(--mono);
+}
+.marke-seite .block {
+  display: block;
+}
+.marke-seite .unterpanel {
+  border: 1px solid var(--linie);
+  border-radius: var(--r);
+  padding: var(--a3);
+  margin-block: var(--a3);
+}
+.marke-seite .reihe.zwischen {
+  justify-content: space-between;
+}
+.marke-seite label:has(> .unsichtbar) {
+  position: relative;
+}
+.marke-seite .unsichtbar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px !important;
+  min-width: 0 !important;
+  height: 1px;
+  padding: 0 !important;
+  border: 0 !important;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.marke-seite input.kurz {
+  width: 11ch;
+  flex: none;
+}
+
+/* ---- Logo, Seite, Vorschau, Feinschliff ------------------------------------ */
 
 .logo-platte {
   display: inline-grid;
