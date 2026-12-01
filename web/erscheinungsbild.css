@@ -35,6 +35,17 @@
   gap: var(--a2);
   min-height: 2.25rem;
 }
+/* Schalter „Für Mandanten sperren“: schlicht, auch wo .klein im Programm
+   eine Plakette ist. */
+.marke-seite .haken-feld.klein {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--s-1);
+  min-height: 2rem;
+}
 .marke-seite .klein-text {
   font-size: var(--s-1);
   margin-top: var(--a2);
