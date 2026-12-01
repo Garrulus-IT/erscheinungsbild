@@ -15,7 +15,7 @@
 // (siehe web/LIESMICH.md im Modul).
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { adresse, api, ApiError, datum, PRODUKT, useMeldung, useT, useTexte, VORSCHAU, Zst } from "./erscheinungsbildUmgebung";
+import { adresse, api, ApiError, datum, MAILS, PRODUKT, useMeldung, useT, useTexte, VORSCHAU, Zst } from "./erscheinungsbildUmgebung";
 import { markeGeaendert } from "./markeLaufzeit";
 
 interface Daten {
@@ -388,33 +388,35 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
               {sperreSchalter("hinweis_anmeldung")}
             </label>
           )}
-          <div className="raster-2">
-            <label className="feld">
-              <span>{t("marke.mail_name")}</span>
-              <input
-                value={d.mail?.name ?? ""}
-                maxLength={60}
-                disabled={zu("mail_name")}
-                placeholder={geerbt("mail_name") || d.name || geerbt("name") || PRODUKT}
-                onChange={(e) => set({ mail: { ...d.mail, name: e.target.value } })}
-              />
-              {sperrHinweis("mail_name")}
-              {sperreSchalter("mail_name")}
-            </label>
-            <label className="feld">
-              <span>{t("marke.mail_knopf")}</span>
-              <input
-                className="mono"
-                maxLength={7}
-                value={d.mail?.knopffarbe ?? ""}
-                placeholder={geerbt("mail_knopffarbe") || t("marke.wie_marke")}
-                disabled={zu("mail_knopffarbe")}
-                onChange={(e) => set({ mail: { ...d.mail, knopffarbe: e.target.value.trim() } })}
-              />
-              {sperrHinweis("mail_knopffarbe")}
-              {sperreSchalter("mail_knopffarbe")}
-            </label>
-          </div>
+          {MAILS && (
+            <div className="raster-2">
+              <label className="feld">
+                <span>{t("marke.mail_name")}</span>
+                <input
+                  value={d.mail?.name ?? ""}
+                  maxLength={60}
+                  disabled={zu("mail_name")}
+                  placeholder={geerbt("mail_name") || d.name || geerbt("name") || PRODUKT}
+                  onChange={(e) => set({ mail: { ...d.mail, name: e.target.value } })}
+                />
+                {sperrHinweis("mail_name")}
+                {sperreSchalter("mail_name")}
+              </label>
+              <label className="feld">
+                <span>{t("marke.mail_knopf")}</span>
+                <input
+                  className="mono"
+                  maxLength={7}
+                  value={d.mail?.knopffarbe ?? ""}
+                  placeholder={geerbt("mail_knopffarbe") || t("marke.wie_marke")}
+                  disabled={zu("mail_knopffarbe")}
+                  onChange={(e) => set({ mail: { ...d.mail, knopffarbe: e.target.value.trim() } })}
+                />
+                {sperrHinweis("mail_knopffarbe")}
+                {sperreSchalter("mail_knopffarbe")}
+              </label>
+            </div>
+          )}
           <label className="feld">
             <span>{t("marke.fusszeile")}</span>
             <input
