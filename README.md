@@ -25,8 +25,12 @@ Lizenz: GNU AGPL v3 (`AGPL-3.0-only`). Keine Abhängigkeiten außer der Go-Stand
 - **Stildatei:** `CSS` schreibt nur Variablen aus einer festen Liste. Freies CSS gibt es nicht.
 - **Meldungen** auf Deutsch, die englische Fassung liefert `MeldungenEN()` für den Sprachkatalog des Programms.
 
+- **Browser-Seite** in `web/`: Einstellungsseite, Laufzeit (Stildatei, Favicon, Logo) und Stil, dazu die Texte
+  `marke.*` auf Deutsch und Englisch (`Oberflaechentexte`). Jedes Programm kopiert die Dateien unverändert und prüft
+  den Gleichstand in einem Test; was das Programm dafür bereitstellt, steht in `web/LIESMICH.md`.
+
 Was beim Programm bleibt: Speicherung (eigene Datenbank), Rechte, Audit-Log, die letzten Fassungen zum Zurückholen,
-die Oberfläche im Browser. Der Link „Über <Programm>“ mit Lizenz und Quellcode bleibt in jedem Programm immer stehen.
+der Rahmen der Oberfläche. Der Link „Über <Programm>“ mit Lizenz und Quellcode bleibt in jedem Programm immer stehen.
 
 ## Einbinden
 
@@ -58,5 +62,6 @@ login notice and image, favicon, footer, mail name and button colour, and every 
 dark including state colours, font sizes, spacing, radii), validation (no control characters, PNG re-encoded, SVG via
 an allow-list, fonts only as WOFF2), colour derivation with measured WCAG 2 contrast and detection of conflicts with
 state colours in OKLab, merging of family, installation and tenants with locked fields, a style sheet with a fixed
-list of variables (no free CSS), and English versions of all messages (`MeldungenEN`). Storage, permissions, audit log
+list of variables (no free CSS), English versions of all messages (`MeldungenEN`), and the browser page in `web/` (settings page, runtime, style and
+the `marke.*` texts via `Oberflaechentexte`), copied unchanged into each program and checked by a test there. Storage, permissions, audit log
 and the browser interface stay with each program.
