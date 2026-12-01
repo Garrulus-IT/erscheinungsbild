@@ -5,7 +5,9 @@
 // Farbwerte und misst die Kontraste; die Vorschau zeigt genau diese Werte.
 // Im Feinschliff lässt sich jeder Wert einzeln setzen (alle Farben je
 // Darstellung, Schriftgrößen, Abstände, Rundungen), dazu eigene Schrift,
-// Favicon, Bild der Anmeldeseite und Fußzeile. Kein freies CSS.
+// Favicon, Bild der Anmeldeseite und Fußzeile. Kein freies CSS. Änderungen
+// an der Vorgabe der Installation gelten für alle und brauchen einen frischen
+// Code aus der Authenticator-App.
 //
 // Diese Datei stammt aus dem Modul github.com/garrulus-it/erscheinungsbild
 // (web/) und wird unverändert in web/src kopiert; ein Test im Programm prüft
@@ -126,11 +128,13 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
   const [tok, setTok] = useState<Tokens | null>(null);
   const [vorschauFehler, setVorschauFehler] = useState("");
   const [frageZurueck, setFrageZurueck] = useState(false);
+  const [code, setCode] = useState("");
   const importFeld = useRef<HTMLInputElement>(null);
   const pfad = `/api/v1/erscheinungsbild/${ebene}`;
 
   const uebernehmen = (x: Ansicht) => {
     setA(x);
+    setCode("");
     setD({ ...x.eigene, mail: { ...(x.eigene.mail ?? {}) } });
     setLogo({ art: "behalten" });
     setLogoDunkel({ art: "behalten" });
@@ -174,6 +178,9 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
     }, 300);
     return () => window.clearTimeout(h);
   }, [nutzlast, a, pfad]);
+
+  // Installation: Code mitschicken (Speichern, Einspielen, Zurückholen, Zurücksetzen).
+  const mitCode = (body: Record<string, unknown> = {}) => (installation ? { ...body, code: code.trim() } : body);
 
   if (!a) return <>{anzeige}</>;
   const gesperrt = new Set(a.gesperrt ?? []);
@@ -288,7 +295,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
           onSubmit={(e) => {
             e.preventDefault();
             void ausfuehren(async () => {
-              uebernehmen(await api<Ansicht>("PUT", pfad, nutzlast));
+              uebernehmen(await api<Ansicht>("PUT", pfad, mitCode(nutzlast)));
               markeGeaendert();
             }, t("konto.gespeichert"));
           }}
@@ -439,6 +446,22 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
               {vorschauFehler}
             </p>
           )}
+          {installation && (
+            <label className="feld">
+              <span>{t("marke.code")}</span>
+              <input
+                className="mono kurz"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                aria-describedby="marke-code-hinweis"
+              />
+              <small id="marke-code-hinweis" className="leise">
+                {t("marke.code_hinweis")}
+              </small>
+            </label>
+          )}
           <div className="reihe">
             <button className="knopf voll" disabled={!ok || !!vorschauFehler}>
               {t("verw.speichern")}
@@ -468,7 +491,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                   } catch {
                     throw new ApiError(400, t("marke.import_kaputt"));
                   }
-                  uebernehmen(await api<Ansicht>("POST", pfad + "/import", roh));
+                  uebernehmen(await api<Ansicht>("POST", pfad + "/import", installation ? mitCode({ datei: roh }) : roh));
                   markeGeaendert();
                 }, t("marke.import_ok"));
               }}
@@ -487,7 +510,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                   onClick={() => {
                     setFrageZurueck(false);
                     void ausfuehren(async () => {
-                      uebernehmen(await api<Ansicht>("DELETE", pfad));
+                      uebernehmen(await api<Ansicht>("DELETE", pfad, installation ? mitCode() : undefined));
                       markeGeaendert();
                     }, t("konto.gespeichert"));
                   }}
@@ -563,7 +586,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                     className="knopf klein"
                     onClick={() =>
                       void ausfuehren(async () => {
-                        uebernehmen(await api<Ansicht>("POST", `${pfad}/zurueckholen/${v.version}`));
+                        uebernehmen(await api<Ansicht>("POST", `${pfad}/zurueckholen/${v.version}`, installation ? mitCode() : undefined));
                         markeGeaendert();
                       }, t("marke.zurueckgeholt", v.version))
                     }
