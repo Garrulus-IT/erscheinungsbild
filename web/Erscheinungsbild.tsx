@@ -6,8 +6,9 @@
 // Im Feinschliff lässt sich jeder Wert einzeln setzen (alle Farben je
 // Darstellung, Schriftgrößen, Abstände, Rundungen), dazu eigene Schrift,
 // Favicon, Bild der Anmeldeseite und Fußzeile. Kein freies CSS. Änderungen
-// an der Vorgabe der Installation gelten für alle und brauchen einen frischen
-// Code aus der Authenticator-App.
+// an der Vorgabe der Installation gelten für alle; ob sie einen frischen Code
+// aus der Authenticator-App brauchen, legt das Programm fest
+// (CODE_INSTALLATION).
 //
 // Diese Datei stammt aus dem Modul github.com/garrulus-it/erscheinungsbild
 // (web/) und wird unverändert in web/src kopiert; ein Test im Programm prüft
@@ -15,7 +16,7 @@
 // (siehe web/LIESMICH.md im Modul).
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { adresse, api, ApiError, datum, MAILS, PRODUKT, useMeldung, useT, useTexte, VORSCHAU, Zst } from "./erscheinungsbildUmgebung";
+import { adresse, api, ApiError, CODE_INSTALLATION, datum, MAILS, PRODUKT, useMeldung, useT, useTexte, VORSCHAU, Zst } from "./erscheinungsbildUmgebung";
 import { markeGeaendert } from "./markeLaufzeit";
 
 interface Daten {
@@ -180,7 +181,8 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
   }, [nutzlast, a, pfad]);
 
   // Installation: Code mitschicken (Speichern, Einspielen, Zurückholen, Zurücksetzen).
-  const mitCode = (body: Record<string, unknown> = {}) => (installation ? { ...body, code: code.trim() } : body);
+  const mitCode = (body: Record<string, unknown> = {}) => (installation && CODE_INSTALLATION ? { ...body, code: code.trim() } : body);
+  const codeNoetig = installation && CODE_INSTALLATION;
 
   if (!a) return <>{anzeige}</>;
   const gesperrt = new Set(a.gesperrt ?? []);
@@ -448,7 +450,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
               {vorschauFehler}
             </p>
           )}
-          {installation && (
+          {codeNoetig && (
             <label className="feld">
               <span>{t("marke.code")}</span>
               <input
@@ -493,7 +495,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                   } catch {
                     throw new ApiError(400, t("marke.import_kaputt"));
                   }
-                  uebernehmen(await api<Ansicht>("POST", pfad + "/import", installation ? mitCode({ datei: roh }) : roh));
+                  uebernehmen(await api<Ansicht>("POST", pfad + "/import", codeNoetig ? mitCode({ datei: roh }) : roh));
                   markeGeaendert();
                 }, t("marke.import_ok"));
               }}
@@ -512,7 +514,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                   onClick={() => {
                     setFrageZurueck(false);
                     void ausfuehren(async () => {
-                      uebernehmen(await api<Ansicht>("DELETE", pfad, installation ? mitCode() : undefined));
+                      uebernehmen(await api<Ansicht>("DELETE", pfad, codeNoetig ? mitCode() : undefined));
                       markeGeaendert();
                     }, t("konto.gespeichert"));
                   }}
@@ -588,7 +590,7 @@ export function Erscheinungsbild({ ebene }: { ebene: string }) {
                     className="knopf klein"
                     onClick={() =>
                       void ausfuehren(async () => {
-                        uebernehmen(await api<Ansicht>("POST", `${pfad}/zurueckholen/${v.version}`, installation ? mitCode() : undefined));
+                        uebernehmen(await api<Ansicht>("POST", `${pfad}/zurueckholen/${v.version}`, codeNoetig ? mitCode() : undefined));
                         markeGeaendert();
                       }, t("marke.zurueckgeholt", v.version))
                     }

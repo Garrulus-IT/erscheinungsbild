@@ -26,6 +26,7 @@ export { useMeldung } from "./Verwaltung"; // { ausfuehren(f, okText?), anzeige 
 export { Zst } from "./Zustand"; // Zustand als Form mit Wort: <Zst form="ok|warn|krit" text="…" />
 export const PRODUKT = "OpenBeispiel"; // Name des Programms (Platzhalter, Fußzeile)
 export const MAILS = true; // verschickt das Programm Mails? Sonst ohne Felder für Mail-Name und Knopffarbe
+export const CODE_INSTALLATION = true; // Vorgabe der Installation nur mit Code aus der App? Sonst ohne Code-Feld
 // Vorschau: zwei Einträge der Leiste und drei Zustände aus dem eigenen Katalog.
 export const VORSCHAU = {
   nav: ["rahmen.uebersicht", "rahmen.liste"],
@@ -46,5 +47,5 @@ voraus.
 The browser page for the appearance is the same in every program of the family. It lives here and is copied
 **unchanged** into the program's `web/src/`; each program has a test comparing the copy with this version. The page
 imports only from `./erscheinungsbildUmgebung`, which each program writes itself (see the example above: `api`,
-`ApiError`, `adresse`, `datum`, `useT`, `useTexte`, `useMeldung`, `Zst`, `PRODUKT`, `MAILS`, `VORSCHAU`). The texts (`marke.*`,
+`ApiError`, `adresse`, `datum`, `useT`, `useTexte`, `useMeldung`, `Zst`, `PRODUKT`, `MAILS`, `CODE_INSTALLATION`, `VORSCHAU`). The texts (`marke.*`,
 German and English) come from `Oberflaechentexte(product)` into the program's language catalogue.
