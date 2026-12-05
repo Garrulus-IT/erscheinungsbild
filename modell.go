@@ -309,6 +309,7 @@ func (w Wirksam) Tokens() (Tokens, error) {
 		return t, err
 	}
 	pruefeFeinwerte(&t, w.Werte)
+	t.warnungenSammeln()
 	return t, nil
 }
 
@@ -336,7 +337,7 @@ func CSS(w Wirksam, t Tokens, dateiURL func(art, sha string) string) string {
 		b.WriteString(sel + " {\n")
 		for _, k := range sortiert(m) {
 			v := m[k]
-			if fam[k] == v && k != "marke-linie" {
+			if fam[k] == v {
 				continue
 			}
 			b.WriteString("  --" + k + ": " + v + ";\n")

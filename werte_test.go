@@ -30,11 +30,27 @@ func TestWerteNurAusDerListe(t *testing.T) {
 }
 
 func TestWerteKontrastUndCSS(t *testing.T) {
-	// Hellgraue Schrift auf weißer Fläche: abgelehnt.
+	// Hellgraue Schrift auf weißer Fläche: angenommen, mit Warnung und Messwert.
 	w := Zusammenfuehren([]Ebene{{Herkunft: "installation", Daten: Daten{Werte: Werte{Hell: map[string]string{"tinte": "#cccccc"}}}}})
 	tok, err := w.Tokens()
-	if err != nil || tok.OK() || !strings.Contains(tok.Fehlend(), "tinte/flaeche") {
-		t.Fatalf("Kontrast nicht geprüft: %v %s", err, tok.Fehlend())
+	if err != nil || !tok.OK() || !hatWarnung(tok, "tinte/flaeche") {
+		t.Fatalf("Kontrast nicht als Warnung: %v %+v", err, tok.Warnungen)
+	}
+	// Jedes Paar steht nur einmal da, gemessen mit den wirksamen Werten.
+	gesehen := map[string]bool{}
+	for _, p := range tok.Pruefungen {
+		if gesehen[p.Thema+p.Paar] {
+			t.Errorf("doppelt gemessen: %s %s", p.Thema, p.Paar)
+		}
+		gesehen[p.Thema+p.Paar] = true
+		if p.Thema == "hell" && p.Paar == "tinte/marke-hauch" && p.Erfuellt {
+			t.Errorf("tinte/marke-hauch mit der Familie statt mit #cccccc gemessen: %+v", p)
+		}
+	}
+	// Eine Zustandsfarbe ohne Kontrast: abgelehnt (Zustände bleiben lesbar).
+	w = Zusammenfuehren([]Ebene{{Herkunft: "installation", Daten: Daten{Werte: Werte{Hell: map[string]string{"text-krit": "#f0c0c0"}}}}})
+	if tok, _ := w.Tokens(); tok.OK() || !strings.Contains(tok.Fehlend(), "text-krit/flaeche") {
+		t.Fatalf("Zustandsfarbe ohne Kontrast angenommen: %s", tok.Fehlend())
 	}
 	// Zustandsfarben, die sich zu ähnlich werden: abgelehnt.
 	w = Zusammenfuehren([]Ebene{{Herkunft: "installation", Daten: Daten{Werte: Werte{Hell: map[string]string{"krit": "#2c7a58", "text-krit": "#1f6446"}}}}})
@@ -70,4 +86,13 @@ func TestSchriftNurWOFF2(t *testing.T) {
 	if b, err := PruefeSchrift([]byte("wOF2" + strings.Repeat("x", 60))); err != nil || b.Typ != "font/woff2" {
 		t.Fatal(err)
 	}
+}
+
+func hatWarnung(tok Tokens, paar string) bool {
+	for _, w := range tok.Warnungen {
+		if w.Paar == paar && w.Art == "kontrast" && w.Wert < w.Ziel {
+			return true
+		}
+	}
+	return false
 }

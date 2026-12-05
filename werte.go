@@ -16,7 +16,9 @@ import (
 // Farben je Darstellung (auch die Zustandsfarben), Schriftgrößen, Abstände
 // und Rundungen. Kein freies CSS: Nur Namen aus dieser Liste, Farben nur als
 // #rrggbb, Längen nur als Zahl mit rem oder px in Grenzen. Der Server misst
-// danach alle Kontraste und lehnt ab, was sie verfehlt.
+// danach alle Kontraste. Verfehlt eine Zustandsfarbe ihr Ziel oder werden
+// zwei Zustände verwechselbar, lehnt er ab; alles andere ist seit Fassung 2
+// der Ableitung nur eine Warnung.
 
 // Art eines Werts.
 const (
@@ -39,7 +41,7 @@ var farbGruppen = []struct {
 	gruppe string
 	namen  []string
 }{
-	{"marke", []string{"marke", "marke-tief", "marke-hauch", "auf-marke"}},
+	{"marke", []string{"marke", "marke-tief", "marke-hauch", "auf-marke", "marke-text"}},
 	{"leiste", []string{"nacht", "nacht-tinte", "nacht-leise", "zeichen-koerper"}},
 	{"flaechen", []string{"grund", "flaeche", "zart", "tinte", "leise", "linie", "linie-zart", "feldrand"}},
 	{"zustaende", []string{"ok", "ok-hauch", "text-ok", "warn", "warn-hauch", "text-warn", "auf-warn", "krit", "krit-hauch", "text-krit",
@@ -69,7 +71,7 @@ var laengen = []WertDef{
 // Familie: alle Farbwerte der Familie je Darstellung (web/src/tokens.css).
 var familieFarben = map[string]map[string]string{
 	"hell": {
-		"marke": "#0b6a8a", "marke-tief": "#0a4f68", "marke-hauch": "#dcedf3", "auf-marke": "#ffffff",
+		"marke": "#0b6a8a", "marke-tief": "#0a4f68", "marke-hauch": "#dcedf3", "auf-marke": "#ffffff", "marke-text": "#0a4f68",
 		"nacht": "#102238", "nacht-tinte": "#e4edf6", "nacht-leise": "#8ea3ba", "zeichen-koerper": "#102238",
 		"grund": "#eef2f6", "flaeche": "#ffffff", "zart": "#f5f8fa", "tinte": "#14202e", "leise": "#526172", "linie": "#c9d3de",
 		"linie-zart": "#e1e7ee", "feldrand": "#768494",
@@ -80,7 +82,7 @@ var familieFarben = map[string]map[string]string{
 		"reihe-1": "#2a78d6", "reihe-2": "#d6457f", "reihe-3": "#0a97b0", "reihe-4": "#5a63d8",
 	},
 	"dunkel": {
-		"marke": "#45c3e6", "marke-tief": "#86d9f0", "marke-hauch": "#123447", "auf-marke": "#04161e",
+		"marke": "#45c3e6", "marke-tief": "#86d9f0", "marke-hauch": "#123447", "auf-marke": "#04161e", "marke-text": "#86d9f0",
 		"nacht": "#060c14", "nacht-tinte": "#dfe8f2", "nacht-leise": "#7d92a9", "zeichen-koerper": "#1d3a5c",
 		"grund": "#0a121c", "flaeche": "#111c29", "zart": "#172435", "tinte": "#dfe8f2", "leise": "#94a6ba", "linie": "#2a3a4d",
 		"linie-zart": "#1d2b3b", "feldrand": "#64788d",
@@ -199,14 +201,32 @@ var paare = []struct {
 	{"tinte", "flaeche", 4.5}, {"tinte", "grund", 4.5}, {"tinte", "zart", 4.5},
 	{"leise", "flaeche", 4.5}, {"leise", "grund", 4.5},
 	{"feldrand", "flaeche", 3}, {"feldrand", "grund", 3},
-	{"marke", "flaeche", 4.5}, {"marke", "grund", 4.5}, {"marke", "zart", 4.5}, {"auf-marke", "marke", 4.5},
-	{"tinte", "marke-hauch", 4.5}, {"marke-tief", "marke-hauch", 4.5},
+	{"marke", "flaeche", 3}, {"marke", "grund", 3}, {"auf-marke", "marke", 4.5},
+	{"marke-text", "flaeche", 4.5}, {"marke-text", "grund", 4.5}, {"marke-text", "marke-hauch", 4.5},
+	{"tinte", "marke-hauch", 4.5},
 	{"nacht-tinte", "nacht", 7}, {"nacht-leise", "nacht", 4.5},
 	{"text-ok", "ok-hauch", 4.5}, {"text-ok", "flaeche", 4.5}, {"ok", "flaeche", 3},
 	{"text-warn", "warn-hauch", 4.5}, {"text-warn", "flaeche", 4.5}, {"auf-warn", "warn", 4.5}, {"warn", "flaeche", 3},
 	{"text-krit", "krit-hauch", 4.5}, {"text-krit", "flaeche", 4.5}, {"auf-krit", "krit", 4.5}, {"krit", "flaeche", 3},
 	{"text-wartung", "wartung-hauch", 4.5}, {"text-wartung", "flaeche", 4.5}, {"auf-wartung", "wartung", 4.5},
 	{"wartung", "flaeche", 3},
+}
+
+// zustandsWert: gehört der Wert zu einem Zustand? Deren Prüfung sperrt
+// weiter das Speichern (ein Zustand hängt nie nur an der Farbe, muss aber
+// lesbar und unterscheidbar bleiben).
+func zustandsWert(k string) bool {
+	for _, g := range farbGruppen {
+		if g.gruppe != "zustaende" {
+			continue
+		}
+		for _, n := range g.namen {
+			if n == k {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Zustände, die voneinander unterscheidbar bleiben müssen.
@@ -234,6 +254,17 @@ func pruefeFeinwerte(t *Tokens, w Werte) {
 			eff[k] = v
 		}
 		geaendert := func(k string) bool { return eff[k] != familieFarben[th.name][k] }
+		// Ein Paar, das die Ableitung schon gemessen hat, gilt jetzt mit den
+		// wirksamen Werten: die alte Messung fällt weg.
+		messen := func(p Pruefung) {
+			for i, q := range t.Pruefungen {
+				if q.Thema == p.Thema && q.Paar == p.Paar {
+					t.Pruefungen = append(t.Pruefungen[:i], t.Pruefungen[i+1:]...)
+					break
+				}
+			}
+			t.Pruefungen = append(t.Pruefungen, p)
+		}
 		for _, p := range paare {
 			if !geaendert(p.vorn) && !geaendert(p.hinten) {
 				continue
@@ -243,14 +274,15 @@ func pruefeFeinwerte(t *Tokens, w Werte) {
 				continue
 			}
 			v := Contrast(mustHex(eff[p.vorn]), mustHex(eff[p.hinten]))
-			t.Pruefungen = append(t.Pruefungen, Pruefung{th.name, p.vorn + "/" + p.hinten, round2(v), p.ziel, v >= p.ziel-1e-9})
+			hart := zustandsWert(p.vorn) || zustandsWert(p.hinten)
+			messen(Pruefung{th.name, p.vorn + "/" + p.hinten, round2(v), p.ziel, v >= p.ziel-1e-9, !hart})
 		}
 		for _, z := range zustandsPaare {
 			if !geaendert(z[0]) && !geaendert(z[1]) {
 				continue
 			}
 			d := Distance(mustHex(eff[z[0]]), mustHex(eff[z[1]]))
-			t.Pruefungen = append(t.Pruefungen, Pruefung{th.name, "abstand " + z[0] + "/" + z[1], round2(d), KonfliktAbstand, d >= KonfliktAbstand})
+			messen(Pruefung{th.name, "abstand " + z[0] + "/" + z[1], round2(d), KonfliktAbstand, d >= KonfliktAbstand, false})
 		}
 		// Gesetzte Werte gehen in die Ausgabe.
 		for k, v := range th.ein {

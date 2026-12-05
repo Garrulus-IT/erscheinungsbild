@@ -164,7 +164,7 @@ func TestDateiUndSperre(t *testing.T) {
 	}
 	tok, _ := Ableiten(w.Markenfarbe, w.Leiste, "")
 	css := CSS(w, tok, nil)
-	if !strings.Contains(css, "--marke-linie") || !strings.Contains(css, "system-ui") || strings.Contains(css, "--ok") {
+	if !strings.Contains(css, "--marke: #2e7d32;") || strings.Contains(css, "--marke-linie") || !strings.Contains(css, "system-ui") || strings.Contains(css, "--ok") {
 		t.Fatalf("%s", css)
 	}
 }

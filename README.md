@@ -16,10 +16,13 @@ Lizenz: GNU AGPL v3 (`AGPL-3.0-only`). Keine Abhängigkeiten außer der Go-Stand
   Rundungen. Jede Datei trägt ihre SHA-256-Prüfsumme; `LeseDatei` prüft sie.
 - **Prüfung:** Texte ohne Steuerzeichen und mit Höchstlänge, Farben als `#rrggbb`, PNG neu kodiert, SVG nur über eine
   Erlaubnisliste von Elementen und Attributen (kein Skript, keine externen Verweise), Schriften nur als WOFF2.
-- **Farbrechnung:** Aus einer Markenfarbe leitet `Ableiten` alle abhängigen Werte für hell und dunkel ab und misst
-  die Kontraste nach WCAG 2 (Text auf Fläche, Text auf Marke, Zustände). Liegt die Markenfarbe in OKLab zu nah an
-  einer Zustandsfarbe (OK, Warnung, Kritisch, Wartung), ist das ein Konflikt. Unlesbares oder Verwechselbares lehnt
-  das Programm damit ab.
+- **Farbrechnung:** Die gewählte Markenfarbe gilt genau so für Flächen (`--marke`: Knöpfe, aktiver Eintrag,
+  Akzente), hell wie dunkel. `Ableiten` rechnet daraus nur die Schrift auf der Marke (weiß oder dunkel, was besser
+  lesbar ist), den tieferen Ton für Hover, den Hauch für markierte Zeilen und `--marke-text` für Schrift in
+  Markenfarbe auf dem Seitengrund (Verweise; ab Werk ein lesbarer Ton mit 4,5:1). Es misst die Kontraste nach WCAG 2
+  und die Nähe zu den Zustandsfarben in OKLab. Seit Fassung 2 der Ableitung sind das bei Markenfarbe und Feinschliff
+  **Warnungen** mit Messwert (`Tokens.Warnungen`); nur Zustandsfarben, die unlesbar oder verwechselbar würden,
+  sperren das Speichern (`Tokens.OK`).
 - **Zusammenführen** von Familie, Installation und Mandanten (`Zusammenfuehren`), mit Feldern, die die Installation
   sperrt, und der Herkunft jedes Werts.
 - **Stildatei:** `CSS` schreibt nur Variablen aus einer festen Liste. Freies CSS gibt es nicht.

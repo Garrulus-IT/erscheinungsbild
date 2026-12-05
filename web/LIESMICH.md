@@ -33,6 +33,10 @@ export const VORSCHAU = {
 } as const;
 ```
 
+Ab Fassung 2 der Ableitung (Modul ab `farbe-gilt`) setzt das Programm zusätzlich in `tokens.css` die Variablen
+`--marke-text` (Familie: wie `--marke-tief`) und `--fokus` (fester Fokusring, Familie: wie `--marke`) und benutzt
+`--marke-text` für Schrift in Markenfarbe, `--fokus` für jeden Fokusring. `--marke` ist nur noch Fläche.
+
 Dazu erwartet die Seite vom Server die Schnittstelle wie in OpenExclusa und OpenInventar:
 `GET /api/v1/marke`, `GET /api/v1/marke.css`, `GET /api/v1/marke/logo`, `GET /api/v1/marke/datei/{art}` (ohne
 Anmeldung) und `GET|PUT|DELETE /api/v1/erscheinungsbild/{ebene}`, `POST …/vorschau`, `POST …/import`,
